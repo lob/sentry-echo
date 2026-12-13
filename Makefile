@@ -9,6 +9,8 @@ LFLAGS ?=
 TFLAGS ?=
 
 COVERAGE_PROFILE ?= coverage.out
+JUNIT_REPORT ?= test-report-unit.junit.xml
+GOTESTSUM_VERSION ?= v1.13.0
 
 ## default command
 .DEFAULT_GOAL := help
@@ -47,7 +49,7 @@ install: ## Installs dependencies
 .PHONY: test
 test: ## Runs all the tests and outputs the coverage report
 	@echo "---> Testing"
-	ENVIRONMENT=test go test ./... -race -coverprofile $(COVERAGE_PROFILE) $(TFLAGS)
+	ENVIRONMENT=test go run gotest.tools/gotestsum@$(GOTESTSUM_VERSION) --format standard-quiet --junitfile $(JUNIT_REPORT) -- ./... -race -coverprofile $(COVERAGE_PROFILE) $(TFLAGS)
 
 GCOV2LCOV_VERSION ?= v1.1.1
 LCOV_PROFILE ?= coverage/lcov.info
