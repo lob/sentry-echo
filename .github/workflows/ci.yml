@@ -11,6 +11,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          fetch-depth: ${{ github.event_name == 'pull_request' && '0' || '1' }} # full history only where diff-coverage runs
 
       - name: Setup Go
         uses: actions/setup-go@v7
@@ -33,6 +35,15 @@ jobs:
       # Read by Zoidberg to report PR coverage: artifact name and the path inside it are the contract.
       - name: Convert coverage to LCOV
         run: make coverage-lcov
+
+      - name: Diff coverage (report only)
+        if: ${{ !cancelled() && github.event_name == 'pull_request' && hashFiles('coverage/lcov.info') != '' }}
+        continue-on-error: true
+        uses: lob/github-actions/actions/diff-coverage@172c54ecee269bbf9b6db8e02f792e432292d604 # lob/github-actions#162
+        with:
+          lcov: coverage/lcov.info
+          threshold: 80
+          mode: report
 
       - name: Upload coverage artifact
         if: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'push' && github.ref_type == 'branch') }}
