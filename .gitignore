@@ -22,7 +22,7 @@ jsconfig.json
 *.out
 
 # LCOV output of make coverage-lcov
-coverage/
+/coverage/
 
 # vendor/ is committed on purpose. This repo is public, so it cannot reach any
 # organization secret, and it depends on the private github.com/lob/logger-go.
