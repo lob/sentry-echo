@@ -34,6 +34,7 @@ jobs:
 
       # Read by Zoidberg to report PR coverage: artifact name and the path inside it are the contract.
       - name: Convert coverage to LCOV
+        continue-on-error: true
         run: make coverage-lcov
 
       - name: Diff coverage (report only)
