@@ -49,6 +49,19 @@ test: ## Runs all the tests and outputs the coverage report
 	@echo "---> Testing"
 	ENVIRONMENT=test go test ./... -race -coverprofile $(COVERAGE_PROFILE) $(TFLAGS)
 
+GCOV2LCOV_VERSION ?= v1.1.1
+LCOV_PROFILE ?= coverage/lcov.info
+
+.PHONY: coverage-lcov
+coverage-lcov: ## Convert the coverage profile to LCOV (skips when the profile is absent)
+	@if [ -f $(COVERAGE_PROFILE) ]; then \
+		echo "---> Converting $(COVERAGE_PROFILE) to $(LCOV_PROFILE)" && \
+		mkdir -p $(dir $(LCOV_PROFILE)) && \
+		go run github.com/jandelgado/gcov2lcov@$(GCOV2LCOV_VERSION) -infile $(COVERAGE_PROFILE) -outfile $(LCOV_PROFILE); \
+	else \
+		echo "::warning::$(COVERAGE_PROFILE) not found; skipping LCOV conversion"; \
+	fi
+
 .PHONY: help
 help:
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-30s\033[0m %s\n", $$1, $$2}'
