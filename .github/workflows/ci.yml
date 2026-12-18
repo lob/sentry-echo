@@ -11,6 +11,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          fetch-depth: ${{ github.event_name == 'pull_request' && '0' || '1' }} # full history only where diff-coverage runs
 
       - name: Setup Go
         uses: actions/setup-go@v7
@@ -34,6 +36,16 @@ jobs:
       - name: Convert coverage to LCOV
         continue-on-error: true
         run: make coverage-lcov
+
+      - name: Diff coverage (report only)
+        if: ${{ !cancelled() && github.event_name == 'pull_request' && hashFiles('coverage/lcov.info') != '' }}
+        continue-on-error: true
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          pip install --quiet diff-cover==12.0.0
+          diff-cover coverage/lcov.info --compare-branch="origin/$BASE_REF" --format markdown:diff-coverage.md
+          cat diff-coverage.md >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload coverage artifact
         if: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'push' && github.ref_type == 'branch') }}
