@@ -56,3 +56,13 @@ jobs:
           path: coverage/lcov.info
           retention-days: 1
           if-no-files-found: error
+
+      - name: Upload JUnit results
+        if: ${{ !cancelled() && hashFiles('test-report-unit.junit.xml') != '' && ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'push' && github.ref_type == 'branch')) }}
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: test-results
+          path: test-report-unit.junit.xml
+          if-no-files-found: warn
+          retention-days: 1
